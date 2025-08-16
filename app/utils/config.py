@@ -1,12 +1,11 @@
 import yaml
-import os
 from pathlib import Path
 
 
 class Settings:
     DATABASE_URL: str = None 
     LOGGING_LEVEL: str = "INFO"
-
+    SECRET_KEY: str = None 
 
 def setup_config(config_path: str = "config.yaml") -> Settings:
     config_file = Path(config_path)
@@ -34,5 +33,9 @@ def setup_config(config_path: str = "config.yaml") -> Settings:
     if Settings.LOGGING_LEVEL not in ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"):
         Settings.LOGGING_LEVEL = "INFO"
     
+    Settings.SECRET_KEY = data.get("jwt", {}).get("secret_key","")
 
+    if Settings.SECRET_KEY is None:
+        raise ValueError("Missing secret key")
+    
     return Settings

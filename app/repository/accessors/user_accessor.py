@@ -77,6 +77,7 @@ class UserAccessor(BaseAccessor):
                 self.logger.info("User created successfully")
 
                 user = await session.get(UserModel, new_user_id)
+                
                 if not user:
                     self.logger.critical(f"User with id {new_user_id} was created but not found")
                     raise RuntimeError("User created but not found in database")

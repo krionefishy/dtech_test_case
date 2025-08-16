@@ -40,8 +40,13 @@ class Application:
 
 
     def _setup_routes(self):
-        #TODO Допилить сюда роуты
-        ...
+        from app.api.routes.admin_routes import router as admin_router
+        from app.api.routes.auth_routes import router as auth_router
+        from app.api.routes.user_routes import router as user_router
+
+        self.app.include_router(admin_router)
+        self.app.include_router(user_router)
+        self.app.include_router(auth_router)
 
 
     async def _on_startup(self):
