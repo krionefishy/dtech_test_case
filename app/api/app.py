@@ -1,13 +1,10 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from backend.app.utils.config import setup_config, Settings
+from app.utils.config import setup_config, Settings
 from contextlib import asynccontextmanager
-from backend.app.repositories.database import Database
-from backend.app.tg_bot.bot import Bot
-from backend.app.repositories.database import Database
-from backend.app.utils.store import Store, setup_store
-from backend.app.utils.services import Service, setup_services
-from backend.app.api.middleware.middleware import telegram_auth_middleware
+from app.repository.database import Database
+from app.utils.store import Store, setup_store
+from app.utils.services import Service, setup_services
 import logging
 import asyncio
 
