@@ -4,8 +4,9 @@ import jwt
 from app.services.auth_service.auth_service import AuthService
 from app.services.payment_service.payment_service import PaymentService
 from app.services.user_service.user_service import UserService
-from app.api.dependencies import oauth2_scheme  
+from fastapi.security import OAuth2PasswordBearer
 
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 
 async def get_user_service(request: Request) -> UserService:
     return request.app.state.service.user_service

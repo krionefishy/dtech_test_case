@@ -1,6 +1,7 @@
 from app.repository.base import BaseAccessor
 from sqlalchemy import select, update, exists
 from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.orm import selectinload
 from typing import Optional, List 
 from app.repository.models import AccountModel, UserModel
 from sqlalchemy.exc import IntegrityError, NoResultFound
@@ -32,11 +33,15 @@ class AccountAccessor(BaseAccessor):
         async with self.app.db.session() as session:
             try:
                 self.logger.info(f"Fetching all user {user_id} accounts")
-                user = await session.get(UserModel, user_id)
-
+                stmt = (
+                    select(UserModel)
+                    .options(selectinload(UserModel.accounts))
+                    .where(UserModel.id == user_id)
+                )
+                result = await session.execute(stmt)
+                user = result.scalar_one_or_none()
                 if not user:
-                    raise NoResultFound("User not found")
-                
+                    return []
                 return user.accounts
         
             except NoResultFound:
@@ -74,10 +79,12 @@ class AccountAccessor(BaseAccessor):
                 return account 
             
             except IntegrityError:
+                await session.rollback()
                 self.logger.error("Database Integrity Error")
                 raise 
 
             except Exception as err:
+                await session.rollback()
                 self.logger.error(f"Unexpected error {str(err)}", exc_info = True)
                 raise 
     
@@ -117,6 +124,7 @@ class AccountAccessor(BaseAccessor):
                 return updated_account
 
             except NoResultFound:
+                await session.rollback()
                 self.logger.error(f"Account {account_id} not found")
                 raise
 

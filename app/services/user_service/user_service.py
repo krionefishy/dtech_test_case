@@ -11,13 +11,13 @@ from app.services.user_service.models import (
     CurrentUserResponse
 )
 from app.repository.models import UserModel
-from app.services.user_service.models import UserCreateRequest
-from app.services.user_service.models import UserUpdateRequest
+from app.services.user_service.models import UserCreateRequest, UserUpdateRequest, AccountResponse
 import bcrypt
 if typing.TYPE_CHECKING:
     from app.api.app import Application
 from app.repository.accessors.account_accessor import AccountAccessor
 from app.repository.accessors.user_accessor import UserAccessor
+from typing import List
 
 
 class UserService(BaseService):
@@ -220,7 +220,50 @@ class UserService(BaseService):
                 status_code=500,
                 detail="Internal server error"
             )
+
+
+    async def get_accounts_by_user_id(self, user_id: int) -> List[AccountResponse]:
+        try:
+            self.logger.info(f"Fetching accounts for user {user_id}")
+            accounts = await self.account_accessor.get_accounts_by_user_id(user_id=user_id)
+            return [AccountResponse(
+                id = account.id,
+                balance=account.balance)
+                
+                for account in accounts]
         
+        except Exception as e:
+            self.logger.error(f"Error fetching accounts for user {user_id}: {str(e)}", exc_info=True)
+            raise HTTPException(
+                status_code=500,
+                detail="Failed to fetch accounts"
+            )
+
+    async def get_accounts_by_email(self, email: str) -> List[AccountResponse]:
+        try:
+            self.logger.info(f"Fetching accounts for user with email {email}")
+            user = await self.user_accessor.get_user_by_email(email=email)
+            if not user:
+                self.logger.warning(f"User with email {email} not found")
+                raise HTTPException(status_code=404, detail="User not found")
+
+            accounts = await self.account_accessor.get_accounts_by_user_id(user_id=user.id)
+            return [AccountResponse(
+                id = account.id,
+                balance=account.balance)
+                
+                for account in accounts]
+        
+        except HTTPException:
+            raise
+        
+        except Exception as e:
+            self.logger.error(f"Error fetching accounts by email {email}: {str(e)}", exc_info=True)
+            raise HTTPException(
+                status_code=500,
+                detail="Failed to fetch accounts"
+            )
+    
 
     def hash_password(self, password: str) -> str:
         return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()

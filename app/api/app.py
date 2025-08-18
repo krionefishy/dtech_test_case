@@ -7,6 +7,7 @@ from app.utils.store import Store, setup_store
 from app.utils.services import Service, setup_services
 import logging
 import asyncio
+from app.repository.init_db import init_test_data
 
 
 class Application:
@@ -19,7 +20,6 @@ class Application:
 
 
         self._setup_routes()
-        self._setup_logging()
         self._setup_middleware()
 
     def _setup_middleware(self):
@@ -43,24 +43,31 @@ class Application:
         from app.api.routes.admin_routes import router as admin_router
         from app.api.routes.auth_routes import router as auth_router
         from app.api.routes.user_routes import router as user_router
+        from app.api.routes.webhook_routes import router as webhook_router 
+
 
         self.app.include_router(admin_router)
         self.app.include_router(user_router)
         self.app.include_router(auth_router)
+        self.app.include_router(webhook_router)
 
 
     async def _on_startup(self):
         logger = logging.getLogger("main")
         logger.info("Service is starting")
-
+        self.settings = setup_config(config_path="config.yaml")
         setup_store(self)
         setup_services(self)
+        self._setup_logging()
 
+        
         await self.db.connect(self.settings.DATABASE_URL)
+
+        logger.info("Initializing test data")
+        await init_test_data(self.db)
         self.app.state.db = self.db
         self.app.state.store = self.store
         self.app.state.service = self.service
-        self.app.state.bot = self.bot
     
 
     async def _on_shutdown(self):

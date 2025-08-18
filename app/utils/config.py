@@ -6,6 +6,8 @@ class Settings:
     DATABASE_URL: str = None 
     LOGGING_LEVEL: str = "INFO"
     SECRET_KEY: str = None 
+    ALGORITHM: str = "HS256"
+
 
 def setup_config(config_path: str = "config.yaml") -> Settings:
     config_file = Path(config_path)

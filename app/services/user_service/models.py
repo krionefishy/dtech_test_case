@@ -2,7 +2,7 @@ from pydantic import BaseModel, EmailStr, field_validator
 from uuid import UUID
 from datetime import datetime
 from typing import List
-
+from decimal import Decimal
 
 class UserCreateRequest(BaseModel):
     email: EmailStr
@@ -46,3 +46,8 @@ class CurrentUserResponse(BaseModel):
     id: int
     email: EmailStr
     full_name: str
+
+
+class AccountResponse(BaseModel):
+    id: int
+    balance: Decimal

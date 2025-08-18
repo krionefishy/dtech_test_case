@@ -33,12 +33,12 @@ class UserAccessor(BaseAccessor):
                 raise 
     
 
-    async def get_user_by_id(self, id: int) -> Optional[UserModel]:
+    async def get_user_by_id(self, user_id: int) -> Optional[UserModel]:
         async with self.app.db.session() as session:
             try:
-                self.logger.info(f'Getting user by id {id}')
+                self.logger.info(f'Getting user by id {user_id}')
                 stmt = (select(UserModel)
-                        .where(UserModel.id == id)
+                        .where(UserModel.id == user_id)
                 )
 
                 result = await session.execute(stmt)

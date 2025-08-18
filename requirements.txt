@@ -12,3 +12,5 @@ alembic>=1.13.0
 httpx>=0.25.0
 pyyaml==6.0.2
 pyjwt==2.10.1
+dnspython==2.7.0
+email-validator==2.2.0
