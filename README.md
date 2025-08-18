@@ -17,7 +17,23 @@
    ALGORITHM=HS256
    ACCESS_TOKEN_EXPIRE_MINUTES=30
    ```
-4. Запустите сервисы:
+
+4. Заполнить файл config.yaml:
+   ```
+   database:
+     host: db 
+     port: 5432
+     user: testovoe
+     password: 123456
+     database: test 
+   
+   logging:
+     level: INFO
+   
+   jwt:
+     secret_key: gfdmhghif38yrf9ew0jkf32
+   ```
+5. Запустите сервисы:
    ```bash
    docker-compose up --build
    ```
